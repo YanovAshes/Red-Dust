@@ -4,7 +4,6 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerInputReader))]
 public class PlayerCameraController : MonoBehaviour
 {
-
     [Header("ÉãÏñ»ú¿ØÖÆ")]
     [SerializeField]
     private CinemachineOrbitalFollow orbitalFollow;
@@ -12,11 +11,10 @@ public class PlayerCameraController : MonoBehaviour
     private float sensitivity = 0.1f;
 
     private PlayerInputReader inputReader;
-    private Vector2 look;
 
     private void Awake()
     {
-        inputReader = this.GetComponent<PlayerInputReader>();
+        inputReader = GetComponent<PlayerInputReader>();
 
         if (orbitalFollow == null)
         {
@@ -33,7 +31,7 @@ public class PlayerCameraController : MonoBehaviour
 
     private void Look()
     {
-        look = inputReader.Look;
+        Vector2 look = inputReader.Look;
 
         orbitalFollow.HorizontalAxis.Value =
             orbitalFollow.HorizontalAxis.ClampValue(orbitalFollow.HorizontalAxis.Value + look.x * sensitivity);

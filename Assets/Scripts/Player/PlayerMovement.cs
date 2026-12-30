@@ -6,44 +6,44 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("玩家速度相关")]
-    [SerializeField] 
+    [SerializeField]
     private float moveSpeed = 3.0f;         // 行走速度
-    [SerializeField] 
+    [SerializeField]
     private float sprintSpeed = 6.0f;       // 冲刺速度
-    [SerializeField] 
+    [SerializeField]
     private float gravity = -10f;           // 重力
     [SerializeField]
     private float acceleration = 5;        // 加速度
-    [SerializeField]    
+    [SerializeField]
     private float deceleration = 10f;       // 减速度
 
     [Header("玩家转向所需组件及变量")]
-    [SerializeField] 
+    [SerializeField]
     private Transform model;
     [SerializeField]
     private float rotateSpeed = 360f;
 
-    // 在Awake阶段初始化的变量
+    // 组件引用
     private CharacterController controller;
     private PlayerInputReader inputReader;
     private Transform cameraTransform;
 
-    // 用于运算的局部变量
-    private Vector2 input;
+    // 移动状态
     private float currentSpeed;
     private float verticalVelocity;
     private Vector3 moveDirection;
 
     private void Awake()
     {
-        inputReader = this.GetComponent<PlayerInputReader>();
-        controller = this.GetComponent<CharacterController>();
+        inputReader = GetComponent<PlayerInputReader>();
+        controller = GetComponent<CharacterController>();
 
         cameraTransform = Camera.main?.transform;
         if (cameraTransform == null)
         {
             Debug.LogError("未找到主摄像机", this);
             enabled = false;
+            return;
         }
 
         if (model == null)
@@ -61,10 +61,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void Move()
     {
-        input = inputReader.Move;
+        Vector2 input = inputReader.Move;
 
         Vector3 cameraForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
-        Vector3 cameraRight =Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
+        Vector3 cameraRight = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
         moveDirection = cameraForward * input.y + cameraRight * input.x;
         moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
 
@@ -87,7 +87,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        float targetSpeed= inputReader.SprintHeld ? sprintSpeed : moveSpeed;
+        float targetSpeed = inputReader.SprintHeld ? sprintSpeed : moveSpeed;
         float rate = targetSpeed > currentSpeed ? acceleration : deceleration;
 
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.deltaTime);
