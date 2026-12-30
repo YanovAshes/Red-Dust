@@ -1,5 +1,7 @@
 using UnityEngine;
-using Unity.Cinemachine;
+
+[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerInputReader))]
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -14,15 +16,10 @@ public class PlayerMovement : MonoBehaviour
     private float acceleration = 5;        // 加速度
     [SerializeField]    
     private float deceleration = 10f;       // 减速度
-    public float currentSpeed;
 
     [Header("玩家转向所需组件及变量")]
-    [SerializeField]
-    private CinemachineOrbitalFollow orbitalFollow;
     [SerializeField] 
     private Transform model;
-    [SerializeField]
-    private float sensitivity = 0.1f;
     [SerializeField]
     private float rotateSpeed = 360f;
 
@@ -33,10 +30,8 @@ public class PlayerMovement : MonoBehaviour
 
     // 用于运算的局部变量
     private Vector2 input;
-    private Vector2 look;
-    public float verticalVelocity;
-    private float yaw;
-    private float pitch;
+    private float currentSpeed;
+    private float verticalVelocity;
     private Vector3 moveDirection;
 
     private void Awake()
@@ -44,22 +39,24 @@ public class PlayerMovement : MonoBehaviour
         inputReader = this.GetComponent<PlayerInputReader>();
         controller = this.GetComponent<CharacterController>();
 
-        if (cameraTransform == null)
-        {
-            cameraTransform = Camera.main?.transform;
-        }
-
+        cameraTransform = Camera.main?.transform;
         if (cameraTransform == null)
         {
             Debug.LogError("未找到主摄像机", this);
             enabled = false;
+        }
+
+        if (model == null)
+        {
+            Debug.LogError("未设置角色模型引用", this);
+            enabled = false;
+            return;
         }
     }
 
     private void Update()
     {
         Move();
-        Look();
     }
 
     private void Move()
@@ -85,6 +82,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (moveDirection.sqrMagnitude < 0.001f)
         {
+            // 让玩家及时停止，动画缓冲，操作感更好
             currentSpeed = 0;
             return;
         }
@@ -109,17 +107,6 @@ public class PlayerMovement : MonoBehaviour
              rotateSpeed * Time.deltaTime
             );
 
-    }
-
-    private void Look()
-    {
-        look = inputReader.Look;
-
-        orbitalFollow.HorizontalAxis.Value = 
-            orbitalFollow.HorizontalAxis.ClampValue(orbitalFollow.HorizontalAxis.Value + look.x * sensitivity);
-
-        orbitalFollow.VerticalAxis.Value =
-            orbitalFollow.VerticalAxis.ClampValue(orbitalFollow.VerticalAxis.Value - look.y * sensitivity);
     }
 
     private void Gravity()
