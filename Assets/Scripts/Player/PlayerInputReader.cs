@@ -6,14 +6,16 @@ public class PlayerInputReader : MonoBehaviour
     [SerializeField] private InputActionAsset inputActions;
 
     private InputActionMap player;
+
     private InputAction moveAction;
     private InputAction lookAction;
     private InputAction sprintAction;
+    private InputAction interactAction;
 
-    // 输入资源配置不完整时，移动和镜头仍可安全地读取零输入。
     public Vector2 Move => moveAction?.ReadValue<Vector2>() ?? Vector2.zero;
     public Vector2 Look => lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
     public bool SprintHeld => sprintAction?.IsPressed() ?? false;
+    public bool InteractPressed => interactAction?.WasPressedThisFrame() ?? false;
 
     private void Awake()
     {
@@ -28,11 +30,16 @@ public class PlayerInputReader : MonoBehaviour
         moveAction = player?.FindAction("Move");
         lookAction = player?.FindAction("Look");
         sprintAction = player?.FindAction("Sprint");
+        interactAction = player?.FindAction("Interact");
 
-        if (moveAction == null || lookAction == null || sprintAction == null)
+        if (moveAction == null ||
+            lookAction == null ||
+            sprintAction == null ||
+            interactAction == null)
         {
             Debug.LogError("请检查输入资源中的 Player 动作表和 Move、Look、Sprint 动作", this);
             enabled = false;
+            return;
         }
     }
 

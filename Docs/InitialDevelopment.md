@@ -1,15 +1,14 @@
 # Red Dust · 初期目标与学习路线
 
-**2026-12-30 · 第二阶段第 4 课已实现，下一课接入 E 键。**
-
-在 [TestLevel](../Assets/Scenes/TestLevel.unity) 里已经能走到门前，瞄准门时辅助线变绿。现在按 E 还没有反应。[下一课的操作步骤和验收表](第二阶段笔记.md) 从这里接着做。
+**2026-12-31 · 已实现到第 6.5 课。下次先复测开关门，再做第 7.1 课「交互距离与遮挡」。**
 
 ## 下次打开项目
 
-1. 用 Unity **6000.6.0f1** 打开工程，进入 `Assets/Scenes/TestLevel.unity`。换设备前先确认本机的场景、脚本、图层配置和新增的 `.meta` 都已同步，避免只拿到旧版本。
-2. 进入 Play，点击 Game 视图。用 WASD 移动，按住 Shift 奔跑，鼠标环绕。走过走廊，绕过障碍，把画面中心对准门。看门、看墙、看向空处时，依次应为绿、黄、红。辅助线开关在 `Player → Player Interaction → Show Game Ray`。
-3. 退出 Play，打开 [Assets/Input/Player.inputactions](../Assets/Input/Player.inputactions)，在 `Player` 动作表中添加 `Interact`。角色使用这个资源，Assets 下的 `Assets/InputSystem_Actions.inputactions` 保持原样。
-4. **第 5 课只验证输入和调用。** 对准门短按 E，Console 应打印一次「玩家尝试打开门」。按住不重复，松开再按才触发第二次。门板暂时保持静止。
+1. 用 Unity **6000.6.0f1** 打开 [TestLevel](../Assets/Scenes/TestLevel.unity)。WASD 移动，Shift 奔跑，鼠标转动镜头。对准门板按 E，旋转途中连按几次。等门停稳，再对准打开后的门板按 E 关门。
+2. 确认门从两侧都向远离玩家的方向打开，动画中不会反向或重复启动。详细步骤见[第二阶段笔记](第二阶段笔记.md)开头的回归清单。
+3. **下一处改动从 [PlayerInteraction.cs](../Assets/Scripts/Player/PlayerInteraction.cs) 的 `TryInteract()` 开始。** 保留相机 10 m 的搜索范围，另设角色交互距离，先试 2 m。持续瞄准同一扇门，远处按 E 无效，走近后按 E 有效。再检查角色与门之间的墙体遮挡。
+
+当前辅助线可在 `Player → Player Interaction → Show Game Ray` 切换。绿线表示识别到启用的交互组件，黄线表示命中普通物体，红线表示未命中。距离限制和屏幕提示尚未接入。
 
 每次只做一小节。先理解设计取舍，再改代码和 Inspector，最后进入 Play 验收。只勾选已验证的项目。
 
@@ -32,13 +31,14 @@
 
 | 课次 | 当前进度与验收目标 |
 | --- | --- |
-| 1–2 · 射线与图层 | 已实现。主相机从画面中心检测，命中墙体会阻挡后方目标。 |
-| 3 · 门的旋转轴 | 已搭好。父节点 `Door` 在铰链处，门板沿局部 Z 偏移半个门宽。开门方向和通行空间留到第 6 课验证。 |
-| 4 · 接口与目标 | 已实现。碰撞体变化时查找 `IInteractable`，移开视线或停用检测时清空目标。只观察不会开门。 |
-| **5 · E 键交互** | **下次先做。** 接好 `Interact` 和 `TryInteract()`，一次按下只调用一次当前目标。 |
-| 6 · 门绕轴旋转 | 手动测试父节点 Y 轴的 ±90°，选好方向。用协程和四元数平滑开门，开门中和已开启时拒绝重复触发。 |
-| 7 · 距离、遮挡与提示 | 检查玩家到门的距离与视线。让 TextMeshPro 提示与按键执行共用同一判断，防止远程或隔墙开门。 |
-| 8 · 完整验收 | 从出生点找到门、开门并通过。退出 Play 再进入，完整走两遍，记录参数和复现步骤，确认 Console 无新增错误。 |
+| 1–2 · 射线与图层 | 已实现。主相机从画面中心检测，墙体会挡住后方目标。 |
+| 3–4 · 门与交互接口 | 已实现。门根节点位于铰链处，BoxCollider 与 Door 脚本同级。切换碰撞体时更新目标，移开视线或停用检测时清空。 |
+| 5 · E 键交互 | 已接入。先获取当前帧目标，再处理按键。每次按下触发一次交互请求。 |
+| 6.1–6.3 · 上下文、双向开门与协程 | 已实现。按 E 传递交互者、位置快照和命中点。按门的局部 X 判断方向，协程平滑开关门。已手动测试基本开关门。 |
+| 6.4–6.5 · 曲线与状态管理 | 已实现并编译通过。已将曲线输出传入 Slerp，并用四态枚举控制开关。最新版本待复测曲线、连按和复位。 |
+| **7.1 · 交互距离与遮挡** | **下一课。** 保持镜头对准门，验证距离变化与角色视线都能影响交互许可。 |
+| 7.2 · 提示 UI | 用 TextMeshPro 显示「按 E 开门」或「按 E 关门」。提示和按键共用距离、遮挡与门状态判断。 |
+| 8 · 完整验收 | 从出生点走到门口，开门、通过、回身关门。退出 Play 再进入，共测两轮，记录参数及复现步骤。 |
 
 ## 当前实现与调参记录
 
@@ -47,14 +47,17 @@
 | 入口 | 关键配置与职责 |
 | --- | --- |
 | 工程依赖 | URP 17.6.0、Input System 1.20.0、Cinemachine 6.6.0 |
-| [PlayerInputReader](../Assets/Scripts/Player/PlayerInputReader.cs) | 管理动作表。已有 `Move`、`Look`、`Sprint`。鼠标使用 `<Mouse>/delta`。 |
+| [PlayerInputReader](../Assets/Scripts/Player/PlayerInputReader.cs) | 管理动作表。[角色输入资源](../Assets/Input/Player.inputactions) 包含 `Move`、`Look`、`Sprint` 和 `Interact`（E 键）。鼠标使用 `<Mouse>/delta`。 |
 | [PlayerMovement](../Assets/Scripts/Player/PlayerMovement.cs) | 行走 4 m/s，奔跑 7 m/s，加速 15 m/s²，跑转走减速 30 m/s²，转向 360°/s，重力 −10 m/s²。 |
 | Player 与 CharacterController | 出生点根节点世界 Y 为 0.5 m。模型局部 Y 为 0.9 m，缩放 (1, 0.9, 1)。碰撞体高 1.8 m，半径 0.5 m，Center Y 为 0.93 m，Skin Width 为 0.03 m。 |
 | [PlayerCameraController](../Assets/Scripts/Player/PlayerCameraController.cs) | 驱动 Orbital Follow。灵敏度 0.1，CameraTarget 局部 Y 为 1.8 m，轨道半径 3 m。Rotation Composer 控制构图，主相机上的 Brain 输出画面。 |
 | [PlayerInteraction](../Assets/Scripts/Player/PlayerInteraction.cs) | 主相机更新后在 `LateUpdate` 发射 10 m 射线。检测与镜头避障均选择 Environment、Ground、Wall、Interactable，排除 Player。 |
-| [IInteractable](../Assets/Scripts/Interaction/IInteractable.cs) 和 [Door](../Assets/Scripts/Interaction/Door.cs) | Door 根节点同时挂 BoxCollider 和脚本，属于 Interactable 层。门当前只实现了打印日志的 `Interact()`。 |
+| [IInteractable](../Assets/Scripts/Interaction/IInteractable.cs) 和 [Door](../Assets/Scripts/Interaction/Door.cs) | Door 根节点同时挂 BoxCollider 和脚本，属于 Interactable 层。接收 [InteractionContext](../Assets/Scripts/Interaction/InteractionContext.cs)，根据交互者位置决定方向。场景开角 90°，脚本默认时长 1 秒，默认曲线 EaseInOut。 |
 
 ## 验证记录
+
+2026-12-31 已手动确认基本开关门。代码中已接入曲线和四态枚举，最近两次编译通过。曲线对比、动画中连按和连续复位待 Play 复测。
+
 
 2026-12-30 在独立项目副本中进入 Play，15 项检查通过，覆盖组件初始化、掩码、门的命中点、重复检测、墙体遮挡、移开后重新识别、地面、空处和组件停用。首次测试把自身的通过提示计入命中次数，修正计数后已复测。副本启动时 Unity Search 索引另有一次越界异常，未阻断交互检查。画面手感与整段开门流程仍需人工验收。
 
@@ -69,6 +72,8 @@
 
 ## 每日收尾
 
+- 本次提交前核对新增的 InteractionContext.cs、Door.mat、Obstacle.mat 和对应的 .meta。旧全局输入资源 Assets/InputSystem_Actions.inputactions 与其 .meta 已在工作区删除，[EditorBuildSettings.asset](../ProjectSettings/EditorBuildSettings.asset) 仍引用旧 GUID。若确认停用，清理项目级输入引用。若为误删，恢复原文件及其 .meta。角色仍单独引用 Player.inputactions。
+
 - 记录今天已验证的结果、仍有问题的操作、下次第一步。同步更新文首的当前进度。
 - 用 `git status` 和 `git diff` 检查改动，包含场景、脚本、输入资源、必要的包配置和对应的 `.meta`。将本文与当天改动一起提交并推送到 GitHub。
 
@@ -76,3 +81,4 @@
 | --- | --- | --- |
 | 2026-12-29 | 已接通基础移动与鼠标环绕，已写入镜头相对移动逻辑。此前贴地和撞墙测试通过，调整半径后仍需复测窄门通行。 | 在 `Player/Model` 下添加红色朝向标记，练习平滑转向。 |
 | 2026-12-30 | 镜头与移动拆分，门、射线和接口识别已接通。已验证门与墙之间的目标切换，E 键仍待绑定。 | 第二阶段第 5 课，添加 Interact，验证按一次只触发一次。 |
+| 2026-12-31 | E 键、上下文、双向开关门、协程、曲线和状态枚举已接入。 | 复测第 6.5 课，随后从第 7.1 课的远近实验开始。 |

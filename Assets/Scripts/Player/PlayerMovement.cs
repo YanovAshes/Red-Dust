@@ -19,9 +19,9 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("玩家转向所需组件及变量")]
     [SerializeField]
-    private Transform model;
-    [SerializeField]
-    private float rotateSpeed = 360f;
+    private Transform model;                // 玩家模型
+    [SerializeField]    
+    private float rotateSpeed = 360f;       // 转身速度
 
     // 组件引用
     private CharacterController controller;
@@ -63,34 +63,24 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 input = inputReader.Move;
 
+        // 计算摄像机投影 x z相对于y轴的投影
         Vector3 cameraForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
         Vector3 cameraRight = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
+
         moveDirection = cameraForward * input.y + cameraRight * input.x;
         moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
 
+        // 旋转
         Rotate();
+        // 加速减速
         UpdateSpeed();
+        // 重力
         Gravity();
 
         Vector3 velocity = moveDirection * currentSpeed;
         velocity.y = verticalVelocity;
 
         controller.Move(velocity * Time.deltaTime);
-    }
-
-    private void UpdateSpeed()
-    {
-        if (moveDirection.sqrMagnitude < 0.001f)
-        {
-            // 让玩家及时停止，动画缓冲，操作感更好
-            currentSpeed = 0;
-            return;
-        }
-
-        float targetSpeed = inputReader.SprintHeld ? sprintSpeed : moveSpeed;
-        float rate = targetSpeed > currentSpeed ? acceleration : deceleration;
-
-        currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.deltaTime);
     }
 
     private void Rotate()
@@ -107,6 +97,21 @@ public class PlayerMovement : MonoBehaviour
              rotateSpeed * Time.deltaTime
             );
 
+    }
+
+    private void UpdateSpeed()
+    {
+        if (moveDirection.sqrMagnitude < 0.001f)
+        {
+            // 让玩家及时停止，动画缓冲，操作感更好
+            currentSpeed = 0;
+            return;
+        }
+
+        float targetSpeed = inputReader.SprintHeld ? sprintSpeed : moveSpeed;
+        float rate = targetSpeed > currentSpeed ? acceleration : deceleration;
+
+        currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.deltaTime);
     }
 
     private void Gravity()

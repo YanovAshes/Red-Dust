@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 本项目的 CinemachineBrain 在 LateUpdate（顺序 100）更新主相机。
@@ -6,16 +7,17 @@ using UnityEngine;
 public class PlayerInteraction : MonoBehaviour
 {
     [Header("交互检测")]
-    [SerializeField, Min(0f)] private float detectionDistance = 10f;
-    [SerializeField] private LayerMask detectionMask;
+    [SerializeField, Min(0f)] private float detectionDistance = 10f;    // 交互距离
+    [SerializeField] private LayerMask detectionMask;                   // 检测物体掩码
 
     private Camera mainCamera;
     private Collider lastHitCollider;
     private IInteractable currentTarget;
+    private PlayerInputReader inputReader;
+    private Vector3 hitPoint;
 
     // 接口引用本身无法识别 Unity 已销毁的组件。
-    private bool HasActiveTarget =>
-        currentTarget is Behaviour target && target != null && target.isActiveAndEnabled;
+    private bool HasActiveTarget => currentTarget is Behaviour target && target != null && target.isActiveAndEnabled;
 
     private void Awake()
     {
@@ -25,11 +27,33 @@ public class PlayerInteraction : MonoBehaviour
             Debug.LogError("未找到主摄像机", this);
             enabled = false;
         }
+
+        inputReader = GetComponent<PlayerInputReader>();
     }
 
     private void LateUpdate()
     {
         DetectTarget();
+        Interact();
+    }
+    void Interact()
+    {
+        if (inputReader.InteractPressed)
+        {
+            TryInteract();
+        }
+    }
+    private void TryInteract()
+    {
+        if (!HasActiveTarget)
+            return;
+
+        InteractionContext context = new InteractionContext(
+            transform,
+            hitPoint
+        );
+
+        currentTarget.Interact(context);
     }
 
     private void OnDisable()
@@ -42,9 +66,10 @@ public class PlayerInteraction : MonoBehaviour
         Ray ray = mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         bool hasHit = Physics.Raycast(ray, out RaycastHit hit, detectionDistance, detectionMask);
         SetTarget(hasHit ? hit.collider : null);
+        hitPoint = hasHit ? hit.point : ray.GetPoint(detectionDistance);
 
 #if UNITY_EDITOR
-        rayEnd = hasHit ? hit.point : ray.GetPoint(detectionDistance);
+        rayEnd = hitPoint;
         Debug.DrawLine(ray.origin, rayEnd, RayColor);
 #endif
     }
@@ -61,14 +86,8 @@ public class PlayerInteraction : MonoBehaviour
         if (lastHitCollider == hitCollider)
             return;
 
-        // Door 的碰撞体和交互脚本在同一个物体上。查找失败时 out 会清空旧目标。
         lastHitCollider = hitCollider;
         hitCollider.TryGetComponent(out currentTarget);
-
-#if UNITY_EDITOR
-        string state = HasActiveTarget ? "可交互" : "不可交互";
-        Debug.Log($"{state}：{hitCollider.name}", hitCollider);
-#endif
     }
 
 #if UNITY_EDITOR

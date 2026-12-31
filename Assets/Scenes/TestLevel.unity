@@ -830,7 +830,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 719fcecac9df79447b1c386a9ca98608, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1713,6 +1713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7e7fd74ad846e246a419d92341156f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
+  openAngle: 90
 --- !u!1 &695044191
 GameObject:
   m_ObjectHideFlags: 0
@@ -2811,7 +2812,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 708f18c33e2cf4a489915fb736cb6e05, type: 2}
+  - {fileID: 2100000, guid: f6af98941add5984a9406ea9abbe2695, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3385,7 +3386,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 708f18c33e2cf4a489915fb736cb6e05, type: 2}
+  - {fileID: 2100000, guid: 8c3c34d14d3f20b4d9e3cc76ded2481d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4429,7 +4430,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 708f18c33e2cf4a489915fb736cb6e05, type: 2}
+  - {fileID: 2100000, guid: f6af98941add5984a9406ea9abbe2695, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
